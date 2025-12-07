@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paid Media Buyer Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .settings-icon {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+
+        .settings-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .settings-modal.active {
+            display: flex;
+        }
+
+        .settings-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .settings-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .settings-close:hover {
+            background: #f0f0f0;
+        }
+
+        .settings-section {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .settings-section:last-child {
+            border-bottom: none;
+        }
+
+        .settings-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 18px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .setting-label {
+            font-size: 14px;
+            color: #555;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #ffc107;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .info-text {
+            font-size: 13px;
+            color: #888;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-top: 8px;
+            font-family: monospace;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 16px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+        }
+
+        .result-item h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .result-item p {
+            color: #666;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .result-item ul {
+            margin-left: 20px;
+            margin-top: 8px;
+        }
+
+        .result-item li {
+            color: #666;
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+            width: auto;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .tab.active {
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Settings Icon -->
+    <div class="settings-icon" onclick="openSettings()">
+        ⚙️
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="settings-modal" id="settingsModal">
+        <div class="settings-content">
+            <button class="settings-close" onclick="closeSettings()">×</button>
+            <h2 style="margin-bottom: 25px; color: #667eea;">⚙️ Settings</h2>
+
+            <div class="settings-section">
+                <h3>🤖 AI Generation <span class="badge">COMING SOON</span></h3>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Enable AI-Powered Generation</div>
+                        <div class="info-text">Use Claude API for truly custom content (slower but more personalized)</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="aiToggle" disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div style="margin-top: 15px; display: none;" id="apiKeySection">
+                    <label class="setting-label" style="display: block; margin-bottom: 5px;">Anthropic API Key</label>
+                    <input type="password" class="api-input" id="apiKey" placeholder="sk-ant-...">
+                    <div class="info-text">Get your API key from console.anthropic.com</div>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>📊 Output Settings</h3>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Extended Output Mode</div>
+                        <div class="info-text">Generate even more variations and examples</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="extendedMode">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Auto-Copy on Generate</div>
+                        <div class="info-text">Automatically copy results to clipboard</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="autoCopy">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>🎨 Display Preferences</h3>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Dark Mode <span class="badge">COMING SOON</span></div>
+                        <div class="info-text">Switch to dark theme</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="darkMode" disabled>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Compact View</div>
+                        <div class="info-text">Reduce spacing for mobile screens</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="compactView">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>💾 Data Management</h3>
+                <div class="setting-item">
+                    <div>
+                        <div class="setting-label">Save Form Data</div>
+                        <div class="info-text">Remember your inputs for next time</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="saveData">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <button class="btn" style="margin-top: 10px; background: #dc3545;" onclick="clearSavedData()">Clear Saved Data</button>
+            </div>
+
+            <div style="text-align: center; margin-top: 20px; color: #888; font-size: 12px;">
+                Version 1.0 | Template Mode Active
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>📊 Paid Media Generator</h1>
+            <p>AI-Powered Campaign Creation Tool</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('adCopy')">Ad Copy</button>
+            <button class="tab" onclick="switchTab('targeting')">Targeting</button>
+            <button class="tab" onclick="switchTab('strategy')">Strategy</button>
+            <button class="tab" onclick="switchTab('creative')">Creative</button>
+            <button class="tab" onclick="switchTab('landing')">Landing Page</button>
+            <button class="tab" onclick="switchTab('email')">Email</button>
+            <button class="tab" onclick="switchTab('social')">Social Media</button>
+            <button class="tab" onclick="switchTab('retargeting')">Retargeting</button>
+            <button class="tab" onclick="switchTab('analytics')">Analytics</button>
+        </div>
+
+        <div class="card">
+            <form id="mediaForm">
+                <div class="form-group">
+                    <label for="platform">Platform</label>
+                    <select id="platform" required>
+                        <option value="">Select Platform</option>
+                        <option value="Facebook">Facebook Ads</option>
+                        <option value="Google">Google Ads</option>
+                        <option value="Instagram">Instagram Ads</option>
+                        <option value="LinkedIn">LinkedIn Ads</option>
+                        <option value="TikTok">TikTok Ads</option>
+                        <option value="Twitter">Twitter Ads</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="productType">Product/Service Category</label>
+                    <select id="productType" required onchange="handleProductChange()">
+                        <option value="">Select Category</option>
+                        <option value="SaaS">SaaS / Software</option>
+                        <option value="E-commerce">E-commerce / Retail</option>
+                        <option value="Health">Health & Wellness</option>
+                        <option value="Education">Education / Course</option>
+                        <option value="Finance">Finance / Banking</option>
+                        <option value="Real Estate">Real Estate</option>
+                        <option value="Food">Food & Beverage</option>
+                        <option value="Travel">Travel & Hospitality</option>
+                        <option value="Beauty">Beauty & Cosmetics</option>
+                        <option value="Fitness">Fitness / Gym</option>
+                        <option value="App">Mobile App</option>
+                        <option value="B2B">B2B Services</option>
+                        <option value="Custom">Custom (Enter Below)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="customProductGroup" style="display: none;">
+                    <label for="product">Product/Service Name</label>
+                    <input type="text" id="product" placeholder="e.g., Fitness App">
+                </div>
+
+                <div class="form-group">
+                    <label for="objective">Campaign Objective</label>
+                    <select id="objective" required>
+                        <option value="">Select Objective</option>
+                        <option value="awareness">Brand Awareness</option>
+                        <option value="consideration">Consideration</option>
+                        <option value="conversion">Conversions</option>
+                        <option value="traffic">Traffic</option>
+                        <option value="engagement">Engagement</option>
+                        <option value="leads">Lead Generation</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="audience">Target Audience</label>
+                    <select id="audienceType" onchange="handleAudienceChange()">
+                        <option value="">Select Audience Type</option>
+                        <option value="Young Adults (18-24)">Young Adults (18-24)</option>
+                        <option value="Millennials (25-40)">Millennials (25-40)</option>
+                        <option value="Gen X (41-56)">Gen X (41-56)</option>
+                        <option value="Baby Boomers (57-75)">Baby Boomers (57-75)</option>
+                        <option value="Small Business Owners">Small Business Owners</option>
+                        <option value="Corporate Executives">Corporate Executives</option>
+                        <option value="Stay-at-Home Parents">Stay-at-Home Parents</option>
+                        <option value="Students">Students</option>
+                        <option value="Fitness Enthusiasts">Fitness Enthusiasts</option>
+                        <option value="Tech Professionals">Tech Professionals</option>
+                        <option value="Healthcare Workers">Healthcare Workers</option>
+                        <option value="Remote Workers">Remote Workers</option>
+                        <option value="Custom">Custom (Enter Below)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="customAudienceGroup" style="display: none;">
+                    <label for="audience">Custom Target Audience</label>
+                    <input type="text" id="audience" placeholder="e.g., 25-40 year old fitness enthusiasts">
+                </div>
+
+                <div class="form-group">
+                    <label for="budgetRange">Monthly Budget (USD)</label>
+                    <select id="budgetRange" onchange="handleBudgetChange()">
+                        <option value="">Select Budget Range</option>
+                        <option value="500">$500 - Micro Budget</option>
+                        <option value="1000">$1,000 - Small Budget</option>
+                        <option value="2500">$2,500 - Starter Budget</option>
+                        <option value="5000">$5,000 - Medium Budget</option>
+                        <option value="10000">$10,000 - Growth Budget</option>
+                        <option value="25000">$25,000 - Scale Budget</option>
+                        <option value="50000">$50,000 - Enterprise Budget</option>
+                        <option value="100000">$100,000+ - Large Enterprise</option>
+                        <option value="custom">Custom Amount</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="customBudgetGroup" style="display: none;">
+                    <label for="budget">Custom Monthly Budget (USD)</label>
+                    <input type="number" id="budget" placeholder="e.g., 7500">
+                </div>
+
+                <div class="form-group">
+                    <label for="uspType">Unique Selling Point</label>
+                    <select id="uspType" onchange="handleUSPChange()">
+                        <option value="">Select USP Type</option>
+                        <option value="Fastest solution on the market">Fastest solution on the market</option>
+                        <option value="Most affordable without compromising quality">Most affordable without compromising quality</option>
+                        <option value="Best customer support and service">Best customer support and service</option>
+                        <option value="Premium quality and exclusive features">Premium quality and exclusive features</option>
+                        <option value="Eco-friendly and sustainable">Eco-friendly and sustainable</option>
+                        <option value="Easy to use, no technical skills required">Easy to use, no technical skills required</option>
+                        <option value="Proven results with guaranteed ROI">Proven results with guaranteed ROI</option>
+                        <option value="Trusted by industry leaders">Trusted by industry leaders</option>
+                        <option value="Innovative technology and cutting-edge features">Innovative technology and cutting-edge features</option>
+                        <option value="Personalized and customizable solution">Personalized and customizable solution</option>
+                        <option value="All-in-one platform, no need for multiple tools">All-in-one platform, no need for multiple tools</option>
+                        <option value="Custom">Custom (Enter Below)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="customUSPGroup" style="display: none;">
+                    <label for="usp">Custom Unique Selling Point</label>
+                    <textarea id="usp" placeholder="What makes your product unique?"></textarea>
+                </div>
+
+                <button type="submit" class="btn" id="generateBtn">Generate Campaign Assets</button>
+            </form>
+        </div>
+
+        <div class="loader" id="loader">
+            <div class="spinner"></div>
+            <p style="color: white; margin-top: 10px;">Generating your campaign...</p>
+        </div>
+
+        <div class="result-section" id="results"></div>
+    </div>
+
+    <script>
+        let currentTab = 'adCopy';
+        let settings = {
+            aiEnabled: false,
+            apiKey: '',
+            extendedMode: false,
+            autoCopy: false,
+            darkMode: false,
+            compactView: false,
+            saveData: false
+        };
+
+        // Load settings from localStorage on startup
+        window.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            if (settings.saveData) {
+                loadFormData();
+            }
+        });
+
+        function loadSettings() {
+            const saved = localStorage.getItem('paidMediaSettings');
+            if (saved) {
+                settings = JSON.parse(saved);
+                // Apply settings to UI
+                document.getElementById('aiToggle').checked = settings.aiEnabled;
+                document.getElementById('extendedMode').checked = settings.extendedMode;
+                document.getElementById('autoCopy').checked = settings.autoCopy;
+                document.getElementById('darkMode').checked = settings.darkMode;
+                document.getElementById('compactView').checked = settings.compactView;
+                document.getElementById('saveData').checked = settings.saveData;
+                if (settings.apiKey) {
+                    document.getElementById('apiKey').value = settings.apiKey;
+                }
+            }
+        }
+
+        function saveSettings() {
+            settings.aiEnabled = document.getElementById('aiToggle').checked;
+            settings.apiKey = document.getElementById('apiKey').value;
+            settings.extendedMode = document.getElementById('extendedMode').checked;
+            settings.autoCopy = document.getElementById('autoCopy').checked;
+            settings.darkMode = document.getElementById('darkMode').checked;
+            settings.compactView = document.getElementById('compactView').checked;
+            settings.saveData = document.getElementById('saveData').checked;
+            
+            localStorage.setItem('paidMediaSettings', JSON.stringify(settings));
+        }
+
+        function loadFormData() {
+            const saved = localStorage.getItem('paidMediaFormData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                Object.keys(data).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        element.value = data[key];
+                    }
+                });
+            }
+        }
+
+        function saveFormData() {
+            if (!settings.saveData) return;
+            
+            const formData = {
+                platform: document.getElementById('platform').value,
+                productType: document.getElementById('productType').value,
+                product: document.getElementById('product').value,
+                objective: document.getElementById('objective').value,
+                audienceType: document.getElementById('audienceType').value,
+                audience: document.getElementById('audience').value,
+                budgetRange: document.getElementById('budgetRange').value,
+                budget: document.getElementById('budget').value,
+                uspType: document.getElementById('uspType').value,
+                usp: document.getElementById('usp').value
+            };
+            
+            localStorage.setItem('paidMediaFormData', JSON.stringify(formData));
+        }
+
+        function clearSavedData() {
+            if (confirm('Are you sure you want to clear all saved data?')) {
+                localStorage.removeItem('paidMediaFormData');
+                localStorage.removeItem('paidMediaSettings');
+                alert('Saved data cleared!');
+                location.reload();
+            }
+        }
+
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+        }
+
+        function closeSettings() {
+            saveSettings();
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('settingsModal');
+            if (e.target === modal) {
+                closeSettings();
+            }
+        });
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function handleProductChange() {
+            const productType = document.getElementById('productType').value;
+            const customGroup = document.getElementById('customProductGroup');
+            const productInput = document.getElementById('product');
+            
+            if (productType === 'Custom') {
+                customGroup.style.display = 'block';
+                productInput.required = true;
+                productInput.value = '';
+            } else if (productType) {
+                customGroup.style.display = 'none';
+                productInput.required = false;
+                productInput.value = productType;
+            } else {
+                customGroup.style.display = 'none';
+                productInput.required = false;
+                productInput.value = '';
+            }
+        }
+
+        function handleAudienceChange() {
+            const audienceType = document.getElementById('audienceType').value;
+            const customGroup = document.getElementById('customAudienceGroup');
+            const audienceInput = document.getElementById('audience');
+            
+            if (audienceType === 'Custom') {
+                customGroup.style.display = 'block';
+                audienceInput.required = true;
+                audienceInput.value = '';
+            } else if (audienceType) {
+                customGroup.style.display = 'none';
+                audienceInput.required = false;
+                audienceInput.value = audienceType;
+            } else {
+                customGroup.style.display = 'none';
+                audienceInput.required = false;
+                audienceInput.value = '';
+            }
+        }
+
+        function handleBudgetChange() {
+            const budgetRange = document.getElementById('budgetRange').value;
+            const customGroup = document.getElementById('customBudgetGroup');
+            const budgetInput = document.getElementById('budget');
+            
+            if (budgetRange === 'custom') {
+                customGroup.style.display = 'block';
+                budgetInput.required = true;
+                budgetInput.value = '';
+            } else if (budgetRange) {
+                customGroup.style.display = 'none';
+                budgetInput.required = false;
+                budgetInput.value = budgetRange;
+            } else {
+                customGroup.style.display = 'none';
+                budgetInput.required = false;
+                budgetInput.value = '';
+            }
+        }
+
+        function handleUSPChange() {
+            const uspType = document.getElementById('uspType').value;
+            const customGroup = document.getElementById('customUSPGroup');
+            const uspInput = document.getElementById('usp');
+            
+            if (uspType === 'Custom') {
+                customGroup.style.display = 'block';
+                uspInput.required = true;
+                uspInput.value = '';
+            } else if (uspType) {
+                customGroup.style.display = 'none';
+                uspInput.required = false;
+                uspInput.value = uspType;
+            } else {
+                customGroup.style.display = 'none';
+                uspInput.required = false;
+                uspInput.value = '';
+            }
+        }
+
+        document.getElementById('mediaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveFormData(); // Save form data if enabled
+            generateCampaign();
+        });
+
+        function generateCampaign() {
+            const platform = document.getElementById('platform').value;
+            const product = document.getElementById('product').value;
+            const objective = document.getElementById('objective').value;
+            const audience = document.getElementById('audience').value;
+            const budget = document.getElementById('budget').value;
+            const usp = document.getElementById('usp').value;
+
+            document.getElementById('loader').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('generateBtn').disabled = true;
+
+            setTimeout(() => {
+                const results = generateResults(platform, product, objective, audience, budget, usp);
+                displayResults(results);
+                document.getElementById('loader').classList.remove('active');
+                document.getElementById('results').classList.add('active');
+                document.getElementById('generateBtn').disabled = false;
+            }, 1500);
+        }
+
+        function generateResults(platform, product, objective, audience, budget, usp) {
+            const adCopy = generateAdCopy(platform, product, objective, usp);
+            const targeting = generateTargeting(platform, audience, objective);
+            const strategy = generateStrategy(platform, objective, budget);
+            const creative = generateCreative(platform, product, objective);
+            const landing = generateLandingPage(product, objective, usp);
+            const email = generateEmailSequence(product, objective, usp);
+            const social = generateSocialMedia(product, objective, usp);
+            const retargeting = generateRetargeting(product, objective);
+            const analytics = generateAnalytics(platform, objective, budget);
+
+            return { adCopy, targeting, strategy, creative, landing, email, social, retargeting, analytics };
+        }
+
+        function generateAdCopy(platform, product, objective, usp) {
+            const headlines = [
+                `Transform Your Life with ${product}`,
+                `${product}: ${usp.substring(0, 40)}...`,
+                `Join Thousands Using ${product} Today`,
+                `Discover Why Everyone Loves ${product}`,
+                `The Ultimate ${product} Solution`,
+                `${product} - Results You Can Trust`,
+                `Unlock Your Potential with ${product}`,
+                `Get More Done with ${product}`
+            ];
+
+            const descriptions = [
+                `${usp} Perfect for busy professionals who want results. Limited time offer - get started today!`,
+                `Experience the difference with ${product}. Trusted by thousands. ${usp}`,
+                `Ready to take the next step? ${product} makes it easy. ${usp} Start your journey now.`,
+                `Don't miss out! ${product} helps you achieve your goals faster. ${usp}`,
+                `Join the revolution. ${product} is changing the game. ${usp} Try it risk-free.`,
+                `See why customers rate us 5 stars. ${product} delivers real results. ${usp}`
+            ];
+
+            const ctas = [
+                'Get Started Now',
+                'Learn More',
+                'Sign Up Free',
+                'Claim Your Offer',
+                'Try It Today',
+                'Start Your Free Trial',
+                'Book a Demo',
+                'Download Now',
+                'Shop Now',
+                'Get Instant Access'
+            ];
+
+            const shortCopy = [
+                `${product} - Your success starts here. 🚀`,
+                `Ready for change? Try ${product} today!`,
+                `${usp.substring(0, 50)}... Click to learn more!`,
+                `Join 10,000+ satisfied customers. Start now!`
+            ];
+
+            const longCopy = [
+                `Are you tired of the same old results? ${product} is here to change that. ${usp} We've helped thousands of people just like you achieve their goals. Our proven system combines cutting-edge technology with expert guidance to deliver results you can see. Don't wait another day - your transformation starts now!`,
+                `Imagine waking up tomorrow with the solution you've been searching for. That's exactly what ${product} offers. ${usp} Unlike other options, we focus on real, sustainable results. Our customers consistently report improved outcomes, increased satisfaction, and lasting change. Ready to join them?`
+            ];
+
+            return { headlines, descriptions, ctas, shortCopy, longCopy };
+        }
+
+        function generateTargeting(platform, audience, objective) {
+            const demographics = `Target audience: ${audience}. Consider 18-65 age range with focus on primary demographic.`;
+            
+            const interests = [
+                'Health & Wellness',
+                'Technology',
+                'Business & Finance',
+                'Lifestyle',
+                'Shopping & Fashion',
+                'Travel',
+                'Food & Dining',
+                'Entertainment'
+            ];
+
+            const behaviors = [
+                'Online shoppers',
+                'Mobile device users',
+                'Engaged with similar brands',
+                'High purchase intent',
+                'Early adopters'
+            ];
+
+            const locations = 'United States, Canada, United Kingdom, Australia (adjust based on your market)';
+
+            return { demographics, interests, behaviors, locations };
+        }
+
+        function generateStrategy(platform, objective, budget) {
+            const dailyBudget = (budget / 30).toFixed(2);
+            
+            const bidStrategy = objective === 'conversion' ? 
+                'Target CPA or Target ROAS for conversion-focused campaigns' :
+                'Maximize clicks or impressions based on your objective';
+
+            const schedule = 'Run ads Monday-Sunday, with increased budget on peak performance days';
+
+            const optimization = [
+                'A/B test ad variations weekly',
+                'Monitor CTR and adjust creative accordingly',
+                'Optimize for best-performing audience segments',
+                'Review and adjust bids every 3-5 days',
+                'Scale budget on high-performing campaigns by 20% increments'
+            ];
+
+            return { dailyBudget, bidStrategy, schedule, optimization };
+        }
+
+        function generateCreative(platform, product, objective) {
+            const imageIdeas = [
+                'Hero shot of product with happy customer testimonial overlay',
+                'Before/After comparison showing transformation',
+                'Product in action with clear benefit callout',
+                'Lifestyle image showing ideal customer using product',
+                'Close-up highlighting key features',
+                'Team/brand photo building trust and credibility',
+                'Infographic showing statistics or data points',
+                'User-generated content from satisfied customers'
+            ];
+
+            const videoIdeas = [
+                '15-second product demo showing main benefit',
+                '30-second customer testimonial story',
+                'Quick tips video (3-5 tips in 20 seconds)',
+                'Behind-the-scenes look at your brand',
+                'Problem-solution narrative (30 seconds)',
+                'Product unboxing or first impressions',
+                'Animated explainer video (30-45 seconds)'
+            ];
+
+            const designTips = [
+                'Use high-contrast colors that align with brand',
+                'Include faces - ads with faces get 38% more engagement',
+                'Add text overlay with key benefit (max 20% of image)',
+                'Use platform-specific dimensions (1080x1080 for Instagram)',
+                'Ensure mobile-first design - most users are on mobile',
+                'A/B test multiple creative variations',
+                'Include your logo but don\'t make it dominant'
+            ];
+
+            const adFormats = {
+                Facebook: ['Single Image', 'Carousel (2-10 cards)', 'Video', 'Collection', 'Stories'],
+                Instagram: ['Feed Post', 'Stories', 'Reels', 'Carousel', 'Explore'],
+                Google: ['Responsive Search Ads', 'Display Ads', 'Video (YouTube)', 'Shopping Ads'],
+                LinkedIn: ['Single Image', 'Carousel', 'Video', 'Document Ads', 'Event Ads'],
+                TikTok: ['In-Feed Video', 'Spark Ads', 'TopView', 'Branded Hashtag'],
+                Twitter: ['Image Ads', 'Video Ads', 'Carousel', 'Moment Ads']
+            };
+
+            return { imageIdeas, videoIdeas, designTips, adFormats };
+        }
+
+        function generateLandingPage(product, objective, usp) {
+            const heroSection = {
+                headline: `Welcome to ${product} - Transform Your Results Today`,
+                subheadline: `${usp}`,
+                cta: 'Get Started Free'
+            };
+
+            const sections = [
+                'Hero section with clear headline and CTA',
+                'Social proof (testimonials, reviews, trust badges)',
+                'Feature benefits (3-5 key benefits with icons)',
+                'How it works (3-step process)',
+                'Pricing/Offer section',
+                'FAQ section addressing objections',
+                'Final CTA with urgency element'
+            ];
+
+            const copypoints = [
+                `Why ${product} is different from competitors`,
+                'Specific results customers can expect',
+                'Risk reversal (guarantee, free trial, money-back)',
+                'Clear value proposition above the fold',
+                'Urgency elements (limited time, spots available)',
+                'Multiple CTAs throughout the page',
+                'Trust indicators (awards, certifications, media mentions)'
+            ];
+
+            const formFields = [
+                'Keep forms short (3-5 fields maximum)',
+                'Only ask for essential information',
+                'Use social login options (Google, Facebook)',
+                'Add privacy assurance text',
+                'Make CTA button stand out with contrasting color',
+                'Use action-oriented button text'
+            ];
+
+            const optimization = [
+                'Page load time under 3 seconds',
+                'Mobile-responsive design',
+                'Clear visual hierarchy',
+                'Remove navigation to reduce distractions',
+                'Use white space effectively',
+                'Add live chat for immediate support',
+                'Include exit-intent popup with special offer'
+            ];
+
+            return { heroSection, sections, copypoints, formFields, optimization };
+        }
+
+        function generateEmailSequence(product, objective, usp) {
+            const welcome = {
+                subject: `Welcome to ${product}! Here's What to Do First 👋`,
+                preview: `Get started with ${product} in just 3 easy steps`,
+                body: `Thank you for choosing ${product}! We're excited to help you achieve your goals. ${usp} In this email, you'll find everything you need to get started right away...`
+            };
+
+            const email2 = {
+                subject: `Quick Win: See Results with ${product} Today ⚡`,
+                preview: `Here's how to get your first results fast`,
+                body: `Want to see immediate results? Here's a quick-start guide that takes just 5 minutes but delivers real value...`
+            };
+
+            const email3 = {
+                subject: `[Case Study] How Sarah Got Amazing Results with ${product} 📈`,
+                preview: `Real customer, real results. See how she did it.`,
+                body: `Meet Sarah. She was skeptical at first, but after using ${product} for just 30 days, here's what happened...`
+            };
+
+            const email4 = {
+                subject: `Don't Miss These ${product} Features 🎯`,
+                preview: `Unlock more value from your subscription`,
+                body: `You're already using ${product}, but did you know about these powerful features that most users miss?`
+            };
+
+            const email5 = {
+                subject: `We Need Your Feedback on ${product} 💬`,
+                preview: `Help us improve (2-minute survey inside)`,
+                body: `Your opinion matters! We'd love to hear about your experience with ${product}. Take our quick 2-minute survey...`
+            };
+
+            const bestPractices = [
+                'Send welcome email immediately after signup',
+                'Space emails 2-3 days apart for first sequence',
+                'Use personalization (first name, behavior triggers)',
+                'Include clear single CTA in each email',
+                'Mobile-optimize all emails (60%+ open on mobile)',
+                'A/B test subject lines for higher open rates',
+                'Segment based on user behavior and engagement',
+                'Include easy unsubscribe option'
+            ];
+
+            return { welcome, email2, email3, email4, email5, bestPractices };
+        }
+
+        function generateSocialMedia(product, objective, usp) {
+            const instagramPosts = [
+                {
+                    caption: `✨ Ready to transform your life? ${product} makes it easy! ${usp} 
+
+Swipe to see what our customers are saying 👉
+
+Link in bio to get started! 💫
+
+#${product.replace(/\s+/g, '')} #transformation #success #lifestyle`,
+                    type: 'Carousel Post'
+                },
+                {
+                    caption: `Behind the scenes at ${product} 🎬
+
+We're passionate about helping you succeed. Here's a glimpse of what goes into making ${product} amazing.
+
+Tag someone who needs to see this! 👇
+
+#BehindTheScenes #${product.replace(/\s+/g, '')} #TeamWork`,
+                    type: 'Reel/Video'
+                },
+                {
+                    caption: `🚀 NEW: Just launched!
+
+${usp}
+
+This changes everything. Click the link in bio to learn more.
+
+#Launch #Innovation #${product.replace(/\s+/g, '')}`,
+                    type: 'Announcement Post'
+                }
+            ];
+
+            const instagramStories = [
+                'Poll: "Have you tried [product category] before?" Yes/No',
+                'Quiz: "Which [product] plan is right for you?"',
+                'Countdown sticker: "Launch in X days!"',
+                'Question sticker: "What\'s your biggest challenge?"',
+                'Before/After slider showing transformation',
+                'Product demo with "Swipe Up" CTA',
+                'User testimonial screenshot with reaction stickers'
+            ];
+
+            const twitterPosts = [
+                `Just launched: ${product} 🚀
+
+${usp}
+
+Get started today → [link]
+
+#${product.replace(/\s+/g, '')} #Launch`,
+                
+                `Thread: 5 ways ${product} helps you succeed 🧵
+
+1/ ${usp}
+2/ Save time with automated features
+3/ Get results in days, not months
+4/ Join thousands of satisfied users
+5/ Risk-free trial available
+
+Ready to start? → [link]`,
+                
+                `The secret to success? ${product}.
+
+${usp}
+
+Don't believe us? Check out what our customers say → [link]
+
+#Success #Growth`,
+                
+                `Hot take: You're one decision away from changing everything.
+
+That decision? Trying ${product}.
+
+${usp}
+
+Start free → [link]`
+            ];
+
+            const linkedInPosts = [
+                `🎯 Exciting News for Professionals
+
+We're thrilled to announce ${product} - ${usp}
+
+After months of development and testing with industry leaders, we're ready to help you achieve your goals.
+
+Key benefits:
+• Proven results
+• Easy implementation
+• Expert support
+• Scalable solution
+
+Interested? Comment "INFO" below or visit [link]
+
+#Business #Innovation #${product.replace(/\s+/g, '')}`,
+                
+                `📊 Case Study: How [Company Name] achieved 300% ROI with ${product}
+
+Challenge: [Brief description]
+Solution: ${usp}
+Results: Impressive growth in just 90 days
+
+Read the full case study → [link]
+
+What challenges are you facing? Let's discuss in the comments.
+
+#CaseStudy #ROI #BusinessGrowth`
+            ];
+
+            const tikTokIdeas = [
+                'Hook: "POV: You just discovered [product]" - Show transformation',
+                'Trend: Use popular sound with product demonstration',
+                'Tutorial: "How to [achieve benefit] in 30 seconds"',
+                'Behind-the-scenes: Day in the life using product',
+                'Before/After: Show dramatic results',
+                'Testimonial: Real customer sharing their story',
+                'Challenge: Start a branded hashtag challenge'
+            ];
+
+            const contentCalendar = [
+                'Monday: Motivational post + product benefit',
+                'Tuesday: Tutorial or how-to content',
+                'Wednesday: Customer testimonial/case study',
+                'Thursday: Industry news + your perspective',
+                'Friday: Behind-the-scenes or team spotlight',
+                'Saturday: User-generated content repost',
+                'Sunday: Weekly recap or inspiration'
+            ];
+
+            const hashtagStrategy = [
+                `Branded: #${product.replace(/\s+/g, '')}`,
+                'Industry-specific: 3-5 relevant hashtags',
+                'Community: 2-3 community hashtags',
+                'Trending: 1-2 current trending hashtags',
+                'Location-based: 1-2 location tags if relevant',
+                'Size mix: Combine large (1M+), medium (100K-1M), and niche (10K-100K) hashtags'
+            ];
+
+            return { instagramPosts, instagramStories, twitterPosts, linkedInPosts, tikTokIdeas, contentCalendar, hashtagStrategy };
+        }
+
+        function generateRetargeting(product, objective) {
+            const audiences = [
+                {
+                    name: 'Website Visitors (Last 30 Days)',
+                    description: 'All users who visited your website in the last 30 days',
+                    messaging: 'You visited us recently - come back and get 15% off!',
+                    value: 'High'
+                },
+                {
+                    name: 'Cart Abandoners',
+                    description: 'Users who added to cart but didn\'t purchase',
+                    messaging: 'Your cart is waiting! Complete your purchase and save.',
+                    value: 'Very High'
+                },
+                {
+                    name: 'Video Viewers (75%+)',
+                    description: 'Users who watched 75% or more of your video ads',
+                    messaging: 'Loved the video? Take the next step with a special offer.',
+                    value: 'High'
+                },
+                {
+                    name: 'Lead Form Starters',
+                    description: 'Users who started but didn\'t complete lead form',
+                    messaging: 'Quick question - what stopped you? Let us help!',
+                    value: 'Very High'
+                },
+                {
+                    name: 'Past Customers (60-90 Days)',
+                    description: 'Customers who purchased 60-90 days ago',
+                    messaging: 'Welcome back! Check out what\'s new since your last visit.',
+                    value: 'Medium'
+                },
+                {
+                    name: 'Email Openers (No Click)',
+                    description: 'Users who opened emails but didn\'t click',
+                    messaging: 'We noticed you were interested - here\'s what you missed.',
+                    value: 'Medium'
+                },
+                {
+                    name: 'Blog Readers',
+                    description: 'Users who read 2+ blog posts',
+                    messaging: 'Thanks for reading! Ready to see it in action?',
+                    value: 'Medium'
+                },
+                {
+                    name: 'Pricing Page Visitors',
+                    description: 'Users who viewed pricing page but didn\'t convert',
+                    messaging: 'Still deciding? Here\'s a limited-time deal to help.',
+                    value: 'Very High'
+                }
+            ];
+
+            const sequenceStrategy = [
+                'Day 1-3: Soft reminder with value proposition',
+                'Day 4-7: Customer testimonial or case study',
+                'Day 8-14: Limited-time discount offer (10-20% off)',
+                'Day 15-21: Urgency message (offer expiring soon)',
+                'Day 22-30: Last chance message with strongest offer',
+                'Day 30+: Move to general nurture campaigns'
+            ];
+
+            const creativeTips = [
+                'Reference their specific action: "You checked out our pricing..."',
+                'Use dynamic product ads showing exact items viewed',
+                'Include countdown timers for urgency',
+                'Show social proof from similar customers',
+                'Address objections directly in ad copy',
+                'Offer incrementally better deals over time',
+                'Use exclusion audiences to avoid ad fatigue'
+            ];
+
+            const frequencyCapping = [
+                'Impressions per user per week: 3-5 maximum',
+                'Vary creative every 3-4 days to prevent banner blindness',
+                'Exclude converters immediately from retargeting',
+                'Reduce frequency for lower-value actions',
+                'Increase frequency for high-intent actions (cart abandonment)'
+            ];
+
+            return { audiences, sequenceStrategy, creativeTips, frequencyCapping };
+        }
+
+        function generateAnalytics(platform, objective, budget) {
+            const kpis = {
+                awareness: ['Impressions', 'Reach', 'CPM (Cost Per Mille)', 'Video Views', 'Brand Lift'],
+                consideration: ['Click-Through Rate (CTR)', 'Cost Per Click (CPC)', 'Engagement Rate', 'Video Completion Rate', 'Time on Site'],
+                conversion: ['Conversion Rate', 'Cost Per Acquisition (CPA)', 'Return on Ad Spend (ROAS)', 'Revenue', 'Customer Lifetime Value (CLV)'],
+                traffic: ['Clicks', 'CPC', 'Landing Page Views', 'Bounce Rate', 'Pages Per Session'],
+                engagement: ['Likes', 'Comments', 'Shares', 'Engagement Rate', 'Post Saves'],
+                leads: ['Lead Volume', 'Cost Per Lead (CPL)', 'Lead Quality Score', 'Form Completion Rate', 'MQL Conversion Rate']
+            };
+
+            const trackingSetup = [
+                `${platform} Pixel/Tag installation on all pages`,
+                'Conversion events: Purchase, Lead, Add to Cart, Page View',
+                'Custom conversions for specific actions',
+                'UTM parameters on all ad links (utm_source, utm_medium, utm_campaign)',
+                'Google Analytics 4 event tracking',
+                'Cross-domain tracking if applicable',
+                'Enhanced ecommerce tracking for product data',
+                'Server-side tracking for iOS 14+ accuracy'
+            ];
+
+            const dashboardMetrics = [
+                '💰 Budget vs. Spend (daily monitoring)',
+                '📊 ROAS or CPA trend over time',
+                '🎯 Top performing ad sets and creatives',
+                '👥 Audience performance breakdown',
+                '📱 Device performance (mobile vs. desktop)',
+                '🕐 Time of day and day of week performance',
+                '🌍 Geographic performance',
+                '🔄 Conversion path analysis'
+            ];
+
+            const benchmarks = {
+                Facebook: {
+                    avgCTR: '0.90% (all industries)',
+                    avgCPC: '$0.50 - $3.00',
+                    avgCPA: '$18.68',
+                    avgCPM: '$7.19'
+                },
+                Google: {
+                    avgCTR: '3.17% (search), 0.46% (display)',
+                    avgCPC: '$2.69 (search), $0.63 (display)',
+                    avgCPA: '$48.96',
+                    avgCPM: '$2.80'
+                },
+                Instagram: {
+                    avgCTR: '0.22% - 0.88%',
+                    avgCPC: '$0.50 - $1.00',
+                    avgCPA: '$10.00 - $30.00',
+                    avgCPM: '$7.91'
+                },
+                LinkedIn: {
+                    avgCTR: '0.39%',
+                    avgCPC: '$5.26',
+                    avgCPA: '$75.00+',
+                    avgCPM: '$33.80'
+                }
+            };
+
+            const optimizationChecklist = [
+                '✅ Review performance daily for first week',
+                '✅ Pause ads with CTR < 1% after 1,000 impressions',
+                '✅ Scale winning ad sets by 20% every 3-5 days',
+                '✅ Test new audiences weekly',
+                '✅ Refresh creative every 2 weeks',
+                '✅ A/B test one variable at a time',
+                '✅ Check for ad fatigue (declining CTR over time)',
+                '✅ Monitor frequency (keep under 3-4 per user/week)',
+                '✅ Analyze conversion path data monthly',
+                '✅ Review competitor ads for inspiration'
+            ];
+
+            const reportingSchedule = [
+                'Daily: Quick check on spend, conversions, and alerts',
+                'Weekly: Performance review, optimization actions',
+                'Monthly: Comprehensive report with insights and strategy',
+                'Quarterly: Strategic review and planning for next quarter'
+            ];
+
+            return { 
+                kpis: kpis[objective] || kpis.conversion, 
+                trackingSetup, 
+                dashboardMetrics, 
+                benchmarks: benchmarks[platform] || benchmarks.Facebook,
+                optimizationChecklist,
+                reportingSchedule
+            };
+        }
+
+        function displayResults(results) {
+            const resultsDiv = document.getElementById('results');
+            
+            let html = '<div class="card">';
+            
+            // Ad Copy Section
+            html += '<div class="result-item">';
+            html += '<h3>📝 Ad Headlines (8 variations)</h3>';
+            results.adCopy.headlines.forEach(h => {
+                html += `<p>• ${h}</p>`;
+            });
+            html += '<button class="btn copy-btn" onclick="copyText(this, `' + results.adCopy.headlines.join('\\n') + '`)">Copy All Headlines</button>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>💬 Ad Descriptions (6 variations)</h3>';
+            results.adCopy.descriptions.forEach(d => {
+                html += `<p>• ${d}</p>`;
+            });
+            html += '<button class="btn copy-btn" onclick="copyText(this, `' + results.adCopy.descriptions.join('\\n') + '`)">Copy All Descriptions</button>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📱 Short-Form Copy (Stories/Twitter)</h3>';
+            results.adCopy.shortCopy.forEach(s => {
+                html += `<p>• ${s}</p>`;
+            });
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📄 Long-Form Copy (Facebook/LinkedIn)</h3>';
+            results.adCopy.longCopy.forEach(l => {
+                html += `<p style="margin-bottom: 12px;">${l}</p>`;
+            });
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🎯 Call-to-Actions (10 options)</h3>';
+            html += '<p>' + results.adCopy.ctas.join(' | ') + '</p>';
+            html += '</div>';
+
+            // Targeting Section
+            html += '<div class="result-item">';
+            html += '<h3>👥 Demographics</h3>';
+            html += `<p>${results.targeting.demographics}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>💡 Interest Targeting</h3>';
+            html += '<ul>';
+            results.targeting.interests.forEach(i => {
+                html += `<li>${i}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>⚡ Behavioral Targeting</h3>';
+            html += '<ul>';
+            results.targeting.behaviors.forEach(b => {
+                html += `<li>${b}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            // Strategy Section
+            html += '<div class="result-item">';
+            html += '<h3>💰 Budget Strategy</h3>';
+            html += `<p><strong>Daily Budget:</strong> ${results.strategy.dailyBudget}</p>`;
+            html += `<p><strong>Bid Strategy:</strong> ${results.strategy.bidStrategy}</p>`;
+            html += `<p><strong>Schedule:</strong> ${results.strategy.schedule}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🚀 Optimization Tips</h3>';
+            html += '<ul>';
+            results.strategy.optimization.forEach(o => {
+                html += `<li>${o}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            // Creative Assets Section
+            html += '<div class="result-item">';
+            html += '<h3>🎨 Image Creative Ideas</h3>';
+            html += '<ul>';
+            results.creative.imageIdeas.forEach(i => {
+                html += `<li>${i}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🎬 Video Creative Ideas</h3>';
+            html += '<ul>';
+            results.creative.videoIdeas.forEach(v => {
+                html += `<li>${v}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🎯 Design Best Practices</h3>';
+            html += '<ul>';
+            results.creative.designTips.forEach(t => {
+                html += `<li>${t}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            // Landing Page Section
+            html += '<div class="result-item">';
+            html += '<h3>🏆 Hero Section</h3>';
+            html += `<p><strong>Headline:</strong> ${results.landing.heroSection.headline}</p>`;
+            html += `<p><strong>Subheadline:</strong> ${results.landing.heroSection.subheadline}</p>`;
+            html += `<p><strong>CTA Button:</strong> ${results.landing.heroSection.cta}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📄 Landing Page Structure</h3>';
+            html += '<ul>';
+            results.landing.sections.forEach(s => {
+                html += `<li>${s}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>✍️ Key Copy Points</h3>';
+            html += '<ul>';
+            results.landing.copypoints.forEach(c => {
+                html += `<li>${c}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📝 Form Best Practices</h3>';
+            html += '<ul>';
+            results.landing.formFields.forEach(f => {
+                html += `<li>${f}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>⚡ Landing Page Optimization</h3>';
+            html += '<ul>';
+            results.landing.optimization.forEach(o => {
+                html += `<li>${o}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            // Email Sequence Section
+            html += '<div class="result-item">';
+            html += '<h3>📧 Email #1: Welcome Email</h3>';
+            html += `<p><strong>Subject:</strong> ${results.email.welcome.subject}</p>`;
+            html += `<p><strong>Preview:</strong> ${results.email.welcome.preview}</p>`;
+            html += `<p><strong>Body:</strong> ${results.email.welcome.body}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📧 Email #2: Quick Win</h3>';
+            html += `<p><strong>Subject:</strong> ${results.email.email2.subject}</p>`;
+            html += `<p><strong>Preview:</strong> ${results.email.email2.preview}</p>`;
+            html += `<p><strong>Body:</strong> ${results.email.email2.body}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📧 Email #3: Case Study</h3>';
+            html += `<p><strong>Subject:</strong> ${results.email.email3.subject}</p>`;
+            html += `<p><strong>Preview:</strong> ${results.email.email3.preview}</p>`;
+            html += `<p><strong>Body:</strong> ${results.email.email3.body}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📧 Email #4: Feature Highlight</h3>';
+            html += `<p><strong>Subject:</strong> ${results.email.email4.subject}</p>`;
+            html += `<p><strong>Preview:</strong> ${results.email.email4.preview}</p>`;
+            html += `<p><strong>Body:</strong> ${results.email.email4.body}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📧 Email #5: Feedback Request</h3>';
+            html += `<p><strong>Subject:</strong> ${results.email.email5.subject}</p>`;
+            html += `<p><strong>Preview:</strong> ${results.email.email5.preview}</p>`;
+            html += `<p><strong>Body:</strong> ${results.email.email5.body}</p>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📬 Email Best Practices</h3>';
+            html += '<ul>';
+            results.email.bestPractices.forEach(bp => {
+                html += `<li>${bp}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            // Social Media Section
+            html += '<div class="result-item">';
+            html += '<h3>📱 Instagram Posts (3 Ready-to-Use)</h3>';
+            results.social.instagramPosts.forEach(post => {
+                html += `<p><strong>${post.type}:</strong></p>`;
+                html += `<p style="white-space: pre-wrap; background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;">${post.caption}</p>`;
+            });
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📸 Instagram Stories Ideas</h3>';
+            html += '<ul>';
+            results.social.instagramStories.forEach(story => {
+                html += `<li>${story}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🐦 Twitter/X Posts (4 Variations)</h3>';
+            results.social.twitterPosts.forEach((tweet, i) => {
+                html += `<p style="white-space: pre-wrap; background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;"><strong>Tweet ${i+1}:</strong><br>${tweet}</p>`;
+            });
+            html += '<button class="btn copy-btn" onclick="copyText(this, `' + results.social.twitterPosts.join('\\n\\n---\\n\\n') + '`)">Copy All Tweets</button>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>💼 LinkedIn Posts (2 Professional)</h3>';
+            results.social.linkedInPosts.forEach((post, i) => {
+                html += `<p style="white-space: pre-wrap; background: #f0f0f0; padding: 10px; border-radius: 5px; margin: 10px 0;"><strong>Post ${i+1}:</strong><br>${post}</p>`;
+            });
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🎵 TikTok Content Ideas</h3>';
+            html += '<ul>';
+            results.social.tikTokIdeas.forEach(idea => {
+                html += `<li>${idea}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📅 Weekly Content Calendar</h3>';
+            html += '<ul>';
+            results.social.contentCalendar.forEach(day => {
+                html += `<li>${day}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>#️⃣ Hashtag Strategy</h3>';
+            html += '<ul>';
+            results.social.hashtagStrategy.forEach(strategy => {
+                html += `<li>${strategy}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            // Retargeting Section
+            html += '<div class="result-item">';
+            html += '<h3>🎯 Retargeting Audiences (8 High-Value Segments)</h3>';
+            results.retargeting.audiences.forEach(aud => {
+                html += `<div style="margin: 15px 0; padding: 10px; background: #f8f9fa; border-radius: 5px;">`;
+                html += `<p><strong>${aud.name}</strong> - Value: ${aud.value}</p>`;
+                html += `<p style="font-size: 13px; color: #666;">${aud.description}</p>`;
+                html += `<p style="color: #667eea; font-weight: 500;">Ad Message: "${aud.messaging}"</p>`;
+                html += `</div>`;
+            });
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📊 Retargeting Sequence Strategy</h3>';
+            html += '<ul>';
+            results.retargeting.sequenceStrategy.forEach(seq => {
+                html += `<li>${seq}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>💡 Retargeting Creative Tips</h3>';
+            html += '<ul>';
+            results.retargeting.creativeTips.forEach(tip => {
+                html += `<li>${tip}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🔄 Frequency Capping Best Practices</h3>';
+            html += '<ul>';
+            results.retargeting.frequencyCapping.forEach(cap => {
+                html += `<li>${cap}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            // Analytics Section
+            html += '<div class="result-item">';
+            html += '<h3>📈 Key Performance Indicators (KPIs)</h3>';
+            html += '<ul>';
+            results.analytics.kpis.forEach(kpi => {
+                html += `<li>${kpi}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>🔧 Tracking Setup Checklist</h3>';
+            html += '<ul>';
+            results.analytics.trackingSetup.forEach(setup => {
+                html += `<li>${setup}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📊 Dashboard Metrics to Monitor</h3>';
+            html += '<ul>';
+            results.analytics.dashboardMetrics.forEach(metric => {
+                html += `<li>${metric}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📏 Industry Benchmarks</h3>';
+            html += `<p><strong>Average CTR:</strong> ${results.analytics.benchmarks.avgCTR}</p>`;
+            html += `<p><strong>Average CPC:</strong> ${results.analytics.benchmarks.avgCPC}</p>`;
+            html += `<p><strong>Average CPA:</strong> ${results.analytics.benchmarks.avgCPA}</p>`;
+            html += `<p><strong>Average CPM:</strong> ${results.analytics.benchmarks.avgCPM}</p>`;
+            html += '<p style="font-size: 12px; color: #666; margin-top: 10px;">Note: Benchmarks vary by industry and can fluctuate seasonally</p>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>✅ Optimization Checklist</h3>';
+            html += '<ul>';
+            results.analytics.optimizationChecklist.forEach(check => {
+                html += `<li>${check}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<h3>📅 Reporting Schedule</h3>';
+            html += '<ul>';
+            results.analytics.reportingSchedule.forEach(schedule => {
+                html += `<li>${schedule}</li>`;
+            });
+            html += '</ul>';
+            html += '</div>';
+
+            html += '</div>';
+            
+            resultsDiv.innerHTML = html;
+        }
+
+        function copyText(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
